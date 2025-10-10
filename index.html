@@ -111,4 +111,484 @@
             ⏳ End Time: <span id="end-time" class="font-semibold text-emerald-600 dark:text-emerald-400">--:--:--</span>
           </div>
            <div>
-            🕒
+            🕒 Current Time: <span id="current-time" class="font-semibold text-emerald-600 dark:text-emerald-400">--:--:--</span>
+          </div>
+      </div>
+
+      <div id="countdown-inputs" class="flex justify-center items-center space-x-2">
+        <input type="number" id="hours" placeholder="HH" min="0" class="w-20 p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-900 text-center text-slate-800 dark:text-white shadow-sm focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none">
+        <span class="text-emerald-500 dark:text-emerald-400 font-bold text-2xl">:</span>
+        <input type="number" id="minutes" placeholder="MM" min="0" max="59" class="w-20 p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-900 text-center text-slate-800 dark:text-white shadow-sm focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none">
+        <span class="text-emerald-500 dark:text-emerald-400 font-bold text-2xl">:</span>
+        <input type="number" id="seconds" placeholder="SS" min="0" max="59" class="w-20 p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-900 text-center text-slate-800 dark:text-white shadow-sm focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 focus:outline-none">
+      </div>
+
+      <div id="preset-buttons" class="flex justify-center flex-wrap gap-2 pt-2">
+        <button data-seconds="300" class="preset-btn bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1 text-sm rounded-full transition">5 min</button>
+        <button data-seconds="600" class="preset-btn bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1 text-sm rounded-full transition">10 min</button>
+        <button data-seconds="900" class="preset-btn bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1 text-sm rounded-full transition">15 min</button>
+        <button data-seconds="1800" class="preset-btn bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 px-3 py-1 text-sm rounded-full transition">30 min</button>
+      </div>
+
+      <div class="flex justify-center flex-wrap gap-3 pt-4" id="controls-container">
+        <div id="countdown-pomodoro-controls" class="flex justify-center flex-wrap gap-3">
+            <button id="start-pause-btn" class="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-2 rounded-xl shadow-lg text-lg md:text-xl transition transform hover:scale-105">▶ Start</button>
+            <button id="reset-btn" class="bg-slate-500 hover:bg-slate-600 text-white px-8 py-2 rounded-xl shadow-lg text-lg md:text-xl transition transform hover:scale-105">🔄 Reset</button>
+        </div>
+        <div id="stopwatch-controls" class="flex justify-center flex-wrap gap-3">
+            <button id="sw-start-stop" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-2 rounded-xl shadow-lg text-lg md:text-xl transition transform hover:scale-105">▶ Start</button>
+            <button id="sw-reset" class="bg-slate-500 hover:bg-slate-600 text-white px-6 py-2 rounded-xl shadow-lg text-lg md:text-xl transition transform hover:scale-105">🔄 Reset</button>
+            <button id="sw-lap" class="bg-teal-500 hover:bg-teal-600 text-white px-6 py-2 rounded-xl shadow-lg text-lg md:text-xl transition transform hover:scale-105">🏁 Lap</button>
+        </div>
+      </div>
+
+      <ul id="laps" class="text-center mt-4 space-y-1 text-slate-600 dark:text-slate-300 text-base font-mono bg-slate-100 dark:bg-slate-900/50 rounded-lg p-2"></ul>
+    </div>
+
+    <div class="floating-buttons fixed bottom-6 right-6 flex flex-col space-y-3 z-10">
+        <button id="pomodoro-settings-btn" aria-label="Pomodoro Settings" class="bg-slate-600 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white w-12 h-12 flex items-center justify-center rounded-full shadow-lg text-xl transition transform hover:scale-110 hidden">⚙️</button>
+        <button id="mute-btn" aria-label="Mute Audio" class="bg-slate-600 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white w-12 h-12 flex items-center justify-center rounded-full shadow-lg text-xl transition transform hover:scale-110">🔊</button>
+        <button id="theme-toggle" aria-label="Toggle Theme" class="bg-slate-600 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white w-12 h-12 flex items-center justify-center rounded-full shadow-lg text-xl transition transform hover:scale-110">
+            <span id="theme-icon"></span>
+        </button>
+        <button id="fullscreen-btn" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-full shadow-lg text-sm md:text-base transition transform hover:scale-110">
+          ⛶ Fullscreen
+        </button>
+    </div>
+    
+    <footer class="footer mt-8 text-slate-500 dark:text-slate-500 text-sm">
+      © 2025 Modern Timer
+    </footer>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // === DOM Elements ===
+    const getEl = (id) => document.getElementById(id);
+    const mainContainer = getEl('main-container');
+    const timerDisplay = getEl('timer-display');
+    const currentTimeEl = getEl('current-time');
+    const endTimeEl = getEl('end-time');
+    const endContainer = getEl('end-time-container');
+    const modeSelect = getEl('mode-select');
+    const fullscreenBtn = getEl('fullscreen-btn');
+    const themeToggle = getEl('theme-toggle');
+    const themeIcon = getEl('theme-icon');
+    const muteBtn = getEl('mute-btn');
+    const htmlEl = document.documentElement;
+    const progressBar = getEl('progress-bar');
+    const progressBarContainer = getEl('progress-bar-container');
+
+    // Countdown elements
+    const countdownInputs = getEl('countdown-inputs');
+    const presetButtons = getEl('preset-buttons');
+    const startPauseBtn = getEl('start-pause-btn');
+    const resetBtn = getEl('reset-btn');
+    const countdownPomodoroControls = getEl('countdown-pomodoro-controls');
+    const hoursInput = getEl('hours');
+    const minutesInput = getEl('minutes');
+    const secondsInput = getEl('seconds');
+
+    // Stopwatch elements
+    const stopwatchControls = getEl('stopwatch-controls');
+    const swStartStopBtn = getEl('sw-start-stop');
+    const swResetBtn = getEl('sw-reset');
+    const swLapBtn = getEl('sw-lap');
+    const lapsEl = getEl('laps');
+
+    // Pomodoro elements
+    const pomodoroStatusEl = getEl('pomodoro-status');
+    const pomodoroSettingsBtn = getEl('pomodoro-settings-btn');
+    const modal = getEl('pomodoro-modal');
+    const closeModalBtn = getEl('close-modal-btn');
+    const saveSettingsBtn = getEl('save-settings-btn');
+    const sessionMinutesInput = getEl('pomo-session-minutes');
+    const shortBreakInput = getEl('pomo-short-break');
+    const longBreakInput = getEl('pomo-long-break');
+    const sessionsUntilLongInput = getEl('pomo-sessions-until-long');
+    const totalDurationInput = getEl('pomo-total-duration');
+
+    // === State Variables ===
+    let state = {
+        activeTimer: null,
+        isRunning: false,
+        estimatedEnd: null,
+        remainingSeconds: 0,
+        initialTotalSeconds: 0,
+        swStartTime: 0,
+        swElapsed: 0,
+        wakeLock: null,
+        synth: null,
+        isMuted: false,
+    };
+
+    let pomodoro = {
+        settings: { session: 25, shortBreak: 5, longBreak: 15, sessionsUntilLong: 4, totalDuration: 0 },
+        currentSession: 1,
+        totalElapsed: 0,
+        mode: 'session',
+    };
+
+    // --- Audio ---
+    const playAlarm = () => {
+        if (state.isMuted || typeof Tone === 'undefined') return;
+        if (!state.synth) state.synth = new Tone.Synth().toDestination();
+        Tone.start().then(() => {
+            state.synth.triggerAttackRelease("C5", "8n", Tone.now());
+            setTimeout(() => state.synth.triggerAttackRelease("G5", "8n", Tone.now() + 0.2), 200);
+        });
+    };
+
+    // --- Core Formatting & Display Functions ---
+    const formatTime = (sec) => {
+        const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+        const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+        const s = Math.floor(sec % 60).toString().padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    };
+
+    const formatStopwatch = (ms) => {
+        const s = Math.floor(ms / 1000);
+        const m = Math.floor(s / 60).toString().padStart(2, '0');
+        const sec = (s % 60).toString().padStart(2, '0');
+        const cs = Math.floor((ms % 1000) / 10).toString().padStart(2, '0');
+        return `${m}:${sec}:${cs}`;
+    };
+
+    const updateCurrentTime = () => {
+        const now = new Date();
+        currentTimeEl.textContent = now.toLocaleTimeString();
+        if (state.isRunning && state.estimatedEnd) {
+            endTimeEl.textContent = state.estimatedEnd.toLocaleTimeString();
+        } else {
+            endTimeEl.textContent = '--:--:--';
+        }
+    };
+    
+    const updateDisplay = () => {
+        const mode = modeSelect.value;
+        let displayValue = '00:00:00';
+        let title = 'Pomodoro & Study Timer';
+
+        if (mode === 'countdown' || mode === 'pomodoro') {
+            displayValue = formatTime(state.remainingSeconds);
+            title = `${displayValue} - ${pomodoro.mode === 'session' ? 'Focus' : 'Break'}`;
+            const percentage = state.initialTotalSeconds > 0 ? ((state.initialTotalSeconds - state.remainingSeconds) / state.initialTotalSeconds) * 100 : 0;
+            progressBar.style.width = `${percentage}%`;
+        } else if (mode === 'stopwatch') {
+            if (state.isRunning) state.swElapsed = Date.now() - state.swStartTime;
+            displayValue = formatStopwatch(state.swElapsed);
+            title = `${displayValue} - Stopwatch`;
+        }
+        timerDisplay.textContent = displayValue;
+        document.title = title;
+    };
+
+    // --- Screen Wake Lock ---
+    const requestWakeLock = async () => {
+        if ('wakeLock' in navigator) {
+            try { state.wakeLock = await navigator.wakeLock.request('screen'); } catch (err) { console.error(`${err.name}, ${err.message}`); }
+        }
+    };
+    const releaseWakeLock = () => {
+        if (state.wakeLock) state.wakeLock.release().then(() => { state.wakeLock = null; });
+    };
+
+    // --- Core Timer Controls ---
+    const pauseTimer = () => {
+        clearInterval(state.activeTimer);
+        state.activeTimer = null;
+        state.isRunning = false;
+        releaseWakeLock();
+        if (modeSelect.value === 'stopwatch') {
+             swStartStopBtn.textContent = '▶ Resume';
+             swStartStopBtn.classList.replace('bg-amber-500', 'bg-emerald-500');
+             swStartStopBtn.classList.replace('hover:bg-amber-600', 'hover:bg-emerald-600');
+        } else {
+             startPauseBtn.textContent = '▶ Resume';
+             startPauseBtn.classList.replace('bg-amber-500', 'bg-emerald-500');
+             startPauseBtn.classList.replace('hover:bg-amber-600', 'hover:bg-emerald-600');
+        }
+    };
+
+    const stopAndReset = () => {
+        pauseTimer();
+        state.swElapsed = 0;
+        lapsEl.innerHTML = '';
+        document.title = 'Pomodoro & Study Timer';
+        updateDisplay();
+    };
+
+    // --- Mode Management ---
+    const switchMode = () => {
+        stopAndReset();
+        const mode = modeSelect.value;
+        
+        // Hide all controls first
+        [countdownInputs, presetButtons, lapsEl, pomodoroStatusEl, pomodoroSettingsBtn, countdownPomodoroControls, stopwatchControls, progressBarContainer].forEach(el => el.style.display = 'none');
+
+        if (mode === 'countdown') {
+            [endContainer, countdownInputs, presetButtons, countdownPomodoroControls, progressBarContainer].forEach(el => el.style.display = 'flex');
+            setCountdownTime(0);
+        } else if (mode === 'stopwatch') {
+            [lapsEl, stopwatchControls].forEach(el => el.style.display = 'flex');
+            endContainer.style.display = 'none';
+            lapsEl.style.display = 'block';
+            updateDisplay();
+        } else if (mode === 'pomodoro') {
+            [endContainer, pomodoroStatusEl, pomodoroSettingsBtn, countdownPomodoroControls, progressBarContainer].forEach(el => el.style.display = 'flex');
+            pomodoroStatusEl.style.display = 'block';
+            resetPomodoro();
+        }
+    };
+    
+    // --- Countdown Logic ---
+    const setCountdownTime = (totalSeconds) => {
+        pauseTimer();
+        state.remainingSeconds = totalSeconds < 0 ? 0 : totalSeconds;
+        state.initialTotalSeconds = state.remainingSeconds;
+        state.estimatedEnd = null;
+        hoursInput.value = Math.floor(state.remainingSeconds / 3600);
+        minutesInput.value = Math.floor((state.remainingSeconds % 3600) / 60);
+        secondsInput.value = state.remainingSeconds % 60;
+        startPauseBtn.textContent = '▶ Start';
+        updateDisplay();
+    };
+
+    const timerTick = () => {
+        state.remainingSeconds = Math.round((state.estimatedEnd.getTime() - Date.now()) / 1000);
+        
+        if (state.remainingSeconds <= 0) {
+            state.remainingSeconds = 0;
+            pauseTimer();
+            playAlarm();
+            
+            if (modeSelect.value === 'pomodoro') {
+                advancePomodoro();
+            } else {
+                 timerDisplay.textContent = '🎉 Done!';
+                 document.title = 'Timer Done!';
+                 startPauseBtn.textContent = '▶ Start';
+            }
+        }
+        updateDisplay();
+    };
+    
+    const startCountdown = () => {
+        if (state.isRunning) return;
+        
+        const mode = modeSelect.value;
+        if (mode === 'countdown') {
+            const h = parseInt(hoursInput.value) || 0;
+            const m = parseInt(minutesInput.value) || 0;
+            const s = parseInt(secondsInput.value) || 0;
+            const totalSeconds = h * 3600 + m * 60 + s;
+            if (state.remainingSeconds === 0 && totalSeconds > 0) {
+                state.remainingSeconds = totalSeconds;
+                state.initialTotalSeconds = totalSeconds;
+            }
+        }
+
+        if (state.remainingSeconds <= 0) return;
+        
+        state.isRunning = true;
+        state.estimatedEnd = new Date(Date.now() + state.remainingSeconds * 1000);
+        requestWakeLock();
+        state.activeTimer = setInterval(timerTick, 500);
+        startPauseBtn.textContent = '⏸ Pause';
+        startPauseBtn.classList.replace('bg-emerald-500', 'bg-amber-500');
+        startPauseBtn.classList.replace('hover:bg-emerald-600', 'hover:bg-amber-600');
+    };
+
+    // --- Pomodoro Logic ---
+    const updatePomodoroUI = () => {
+        let statusText = '';
+        let statusColorClass = 'text-amber-500 dark:text-amber-400';
+        if (pomodoro.mode === 'session') {
+            statusText = `Focus Session ${pomodoro.currentSession}`;
+        } else if (pomodoro.mode === 'shortBreak') {
+            statusText = 'Short Break';
+            statusColorClass = 'text-sky-500 dark:text-sky-400';
+        } else if (pomodoro.mode === 'longBreak') {
+            statusText = 'Long Break';
+            statusColorClass = 'text-green-500 dark:text-green-400';
+        }
+        pomodoroStatusEl.textContent = statusText;
+        pomodoroStatusEl.className = `text-center text-xl font-semibold ${statusColorClass} tracking-wide`;
+        updateDisplay();
+    };
+
+    const resetPomodoro = () => {
+        if (state.isRunning && !confirm("This will reset your current session. Are you sure?")) {
+            return;
+        }
+        pauseTimer();
+        pomodoro.currentSession = 1;
+        pomodoro.totalElapsed = 0;
+        pomodoro.mode = 'session';
+        state.remainingSeconds = pomodoro.settings.session * 60;
+        state.initialTotalSeconds = state.remainingSeconds;
+        startPauseBtn.textContent = '▶ Start';
+        updatePomodoroUI();
+    };
+    
+    const advancePomodoro = () => {
+        if (pomodoro.mode === 'session') {
+            pomodoro.totalElapsed += pomodoro.settings.session;
+
+            if (pomodoro.settings.totalDuration > 0 && pomodoro.totalElapsed >= pomodoro.settings.totalDuration) {
+                pomodoroStatusEl.textContent = "🏆 Goal Achieved!";
+                pomodoroStatusEl.className = 'text-center text-xl font-semibold text-green-500 dark:text-green-400 tracking-wide';
+                timerDisplay.textContent = formatTime(pomodoro.settings.totalDuration * 60);
+                document.title = 'Goal Achieved!';
+                pauseTimer();
+                return;
+            }
+
+            if (pomodoro.currentSession % pomodoro.settings.sessionsUntilLong === 0) {
+                pomodoro.mode = 'longBreak';
+                state.remainingSeconds = pomodoro.settings.longBreak * 60;
+            } else {
+                pomodoro.mode = 'shortBreak';
+                state.remainingSeconds = pomodoro.settings.shortBreak * 60;
+            }
+        } else { // Was a break
+            pomodoro.currentSession++;
+            pomodoro.mode = 'session';
+            state.remainingSeconds = pomodoro.settings.session * 60;
+        }
+        state.initialTotalSeconds = state.remainingSeconds;
+        updatePomodoroUI();
+        startCountdown(); // Automatically start the next phase
+    };
+    
+    const loadPomodoroSettings = () => {
+        const saved = JSON.parse(localStorage.getItem('pomodoroSettings'));
+        if (saved) {
+            pomodoro.settings.session = saved.session || 25;
+            pomodoro.settings.shortBreak = saved.shortBreak || 5;
+            pomodoro.settings.longBreak = saved.longBreak || 15;
+            pomodoro.settings.sessionsUntilLong = saved.sessionsUntilLong || 4;
+            pomodoro.settings.totalDuration = saved.totalDuration || 0;
+        }
+        sessionMinutesInput.value = pomodoro.settings.session;
+        shortBreakInput.value = pomodoro.settings.shortBreak;
+        longBreakInput.value = pomodoro.settings.longBreak;
+        sessionsUntilLongInput.value = pomodoro.settings.sessionsUntilLong;
+        totalDurationInput.value = pomodoro.settings.totalDuration / 60;
+    };
+    
+    const savePomodoroSettings = () => {
+        pomodoro.settings.session = Math.max(1, parseInt(sessionMinutesInput.value) || 25);
+        pomodoro.settings.shortBreak = Math.max(1, parseInt(shortBreakInput.value) || 5);
+        pomodoro.settings.longBreak = Math.max(1, parseInt(longBreakInput.value) || 15);
+        pomodoro.settings.sessionsUntilLong = Math.max(1, parseInt(sessionsUntilLongInput.value) || 4);
+        pomodoro.settings.totalDuration = Math.max(0, parseFloat(totalDurationInput.value) || 0) * 60;
+        localStorage.setItem('pomodoroSettings', JSON.stringify(pomodoro.settings));
+        resetPomodoro();
+    };
+
+    const toggleModal = (show) => {
+        if (show) {
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.querySelector('.modal-container').classList.remove('scale-95');
+        } else {
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.querySelector('.modal-container').classList.add('scale-95');
+        }
+    };
+    
+    // --- Event Listeners ---
+    modeSelect.addEventListener('change', switchMode);
+
+    // Countdown & Pomodoro
+    startPauseBtn.addEventListener('click', () => state.isRunning ? pauseTimer() : startCountdown());
+    resetBtn.addEventListener('click', () => {
+        if (modeSelect.value === 'pomodoro') resetPomodoro();
+        else setCountdownTime(0);
+    });
+    presetButtons.addEventListener('click', (e) => {
+      if (e.target.classList.contains('preset-btn')) {
+        setCountdownTime(parseInt(e.target.dataset.seconds, 10));
+      }
+    });
+
+    // Stopwatch
+    swStartStopBtn.addEventListener('click', () => {
+        if (!state.isRunning) {
+            state.swStartTime = Date.now() - state.swElapsed;
+            state.isRunning = true;
+            requestWakeLock();
+            state.activeTimer = setInterval(updateDisplay, 10);
+            swStartStopBtn.textContent = '⏸ Stop';
+            swStartStopBtn.classList.replace('bg-emerald-500', 'bg-amber-500');
+            swStartStopBtn.classList.replace('hover:bg-emerald-600', 'hover:bg-amber-600');
+        } else {
+            pauseTimer();
+        }
+    });
+    swResetBtn.addEventListener('click', () => {
+        stopAndReset();
+        swStartStopBtn.textContent = '▶ Start';
+    });
+    swLapBtn.addEventListener('click', () => {
+      if (state.isRunning) {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="text-xs mr-2 text-slate-400">#${lapsEl.children.length + 1}</span> ${formatStopwatch(state.swElapsed)}`;
+        lapsEl.prepend(li);
+      }
+    });
+    
+    // Pomodoro Modal
+    pomodoroSettingsBtn.addEventListener('click', () => toggleModal(true));
+    closeModalBtn.addEventListener('click', () => toggleModal(false));
+    saveSettingsBtn.addEventListener('click', () => {
+        savePomodoroSettings();
+        toggleModal(false);
+    });
+
+    // UI Enhancements (Fullscreen, Theme, Mute)
+    fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            mainContainer.requestFullscreen().catch(err => alert(`Error: ${err.message}`));
+        } else {
+            document.exitFullscreen();
+        }
+    });
+    document.addEventListener('fullscreenchange', () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? 'Exit Fullscreen' : '⛶ Fullscreen';
+    });
+
+    const updateTheme = (isDark) => {
+        htmlEl.classList.toggle('dark', isDark);
+        themeIcon.textContent = isDark ? '☀️' : '🌙';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    };
+    themeToggle.addEventListener('click', () => updateTheme(!htmlEl.classList.contains('dark')));
+
+    const updateMute = (muted) => {
+        state.isMuted = muted;
+        muteBtn.textContent = state.isMuted ? '🔇' : '🔊';
+        localStorage.setItem('isMuted', state.isMuted);
+    }
+    muteBtn.addEventListener('click', () => updateMute(!state.isMuted));
+
+    // --- Initialization ---
+    const initialize = () => {
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        updateTheme(savedTheme === 'dark' || (savedTheme === null && systemPrefersDark));
+        
+        const savedMute = localStorage.getItem('isMuted') === 'true';
+        updateMute(savedMute);
+
+        loadPomodoroSettings();
+        switchMode();
+        setInterval(updateCurrentTime, 1000);
+    };
+
+    initialize();
+});
+</script>
+</body>
+</html>
